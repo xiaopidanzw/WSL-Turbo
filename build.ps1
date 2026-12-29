@@ -3,6 +3,7 @@ param(
     [switch]$GitOnly,
     [switch]$TransferOnly,
     [switch]$RmOnly,
+    [string]$PackageDirectory,
     [string]$GrepExe,
     [string]$RgExe
 )
@@ -13,7 +14,19 @@ try {
     if (@($SearchOnly, $GitOnly, $TransferOnly, $RmOnly).Where({ $_.IsPresent }).Count -gt 1) {
         throw 'Choose only one of -SearchOnly, -GitOnly, -TransferOnly and -RmOnly'
     }
-    New-Item -ItemType Directory -Force -Path bin | Out-Null
+    $outputDir = 'bin'
+    if ($PackageDirectory) {
+        if ($SearchOnly -or $GitOnly -or $TransferOnly -or $RmOnly -or $GrepExe -or $RgExe) {
+            throw 'Use -PackageDirectory on its own'
+        }
+        if ((& g++.exe -dumpmachine) -ne 'x86_64-w64-mingw32') {
+            throw 'Packaging requires a Windows x64 MinGW-w64 compiler'
+        }
+        # Create a fresh directory so local search tools and paths can never enter a release.
+        $outputDir = (New-Item -ItemType Directory -Path $PackageDirectory).FullName
+    } else {
+        New-Item -ItemType Directory -Force -Path bin | Out-Null
+    }
     if (-not $SearchOnly) {
         $tools = if ($GitOnly) { 'gitmeta' } elseif ($TransferOnly) { 'transfer' } elseif ($RmOnly) {
             'rm'
@@ -24,9 +37,20 @@ try {
             $libraries = @()
             if ($tool -eq 'transfer') { $libraries += '-lntdll','-lbcrypt' }
             if ($tool -eq 'rm') { $libraries += '-lntdll' }
-            & g++.exe -std=c++20 -O3 -Wall -Wextra -Wpedantic -municode -static -s "src/$tool.cpp" -o "bin/wsl-turbo-$tool.exe" @libraries
+            $exe = Join-Path $outputDir "wsl-turbo-$tool.exe"
+            & g++.exe -std=c++20 -O3 -Wall -Wextra -Wpedantic -municode -static -s "src/$tool.cpp" -o $exe @libraries
             if ($LASTEXITCODE -ne 0) { throw "Failed to build wsl-turbo-$tool.exe" }
         }
+    }
+    if ($PackageDirectory) {
+        $sums = foreach ($tool in $tools) {
+            $name = "wsl-turbo-$tool.exe"
+            $hash = Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $outputDir $name)
+            "$($hash.Hash.ToLowerInvariant())  $name"
+        }
+        $manifest = Join-Path $outputDir 'SHA256SUMS.txt'
+        [IO.File]::WriteAllText($manifest, ($sums -join "`n") + "`n", [Text.Encoding]::ASCII)
+        return
     }
     if ($GitOnly -or $TransferOnly -or $RmOnly) { return }
 
