@@ -2,11 +2,11 @@
 
 **简体中文** · [English](README.en.md) · [性能实测](BENCHMARKS.md) · [MIT 许可证](LICENSE)
 
-[![CI](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml) · [下载 v0.1.0](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.0) · [更新记录](CHANGELOG.md)
+[![CI](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml) · **[下载 Windows x64 完整包](https://github.com/xiaopidanzw/WSL-Turbo/releases/download/v0.1.1/WSL-Turbo-v0.1.1-windows-x64.zip)** · [v0.1.1 发布说明](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.1) · [更新记录](CHANGELOG.md)
 
 在 WSL 2 的 Bash 里用熟悉的 Linux 命令，更快地处理 Windows 盘上的文件。
 
-首个公开版本已在 Windows 11、WSL 2 Ubuntu 和本地 NTFS 上验证。**实验性 `rm` 加速默认关闭。**
+已在 Windows 11、WSL 2 Ubuntu 和本地 NTFS 上验证。**实验性 `rm` 加速默认关闭。**
 
 想知道 D 盘哪些目录最占空间？安装后直接运行原来的命令。
 
@@ -23,32 +23,41 @@ WSL Turbo 让 Windows 程序在本机 NTFS 上遍历目录，减少 WSL 逐个�
 
 ## 快速开始
 
-### 1. 准备环境
+### 下载和安装
 
-| 位置 | 需要的工具 |
-| --- | --- |
-| Windows | Windows 11、本地 NTFS 盘和 PowerShell。发布版程序适用于 Windows x64。从源码编译时还需要支持 C++20 和 Windows 文件 API 的 MinGW-w64 `g++.exe`，已验证 MSYS2 UCRT64 工具链。 |
-| WSL 2 | 已验证的发行版为 Ubuntu。需要 Bash、`/usr/bin/python3` 3.10+、WSL 互操作、默认的 `/mnt/<盘符>` 挂载和相应的 Linux 命令。Python 只用标准库。 |
-| 可选功能 | `tree` 和 `rg` 需要 WSL 中装有对应命令。要加速 `grep`，还需 Windows 侧的 GNU grep，例如 Git for Windows 自带的版本。要加速 `rg`，还需独立的 Windows `rg.exe`。两项搜索可以分别启用。 |
-
-将仓库克隆或解压到一个只有可信账户可写的 Windows 目录。下面假设目录是 `D:\Tools\WSL-Turbo`，请按实际位置替换。Bash 启动时会从这里加载代码，安装后请保留整个项目。
-
-### 2. 安装 Windows 程序
-
-以下两种方式任选其一。两者都需要完整源码，包括 `shell/`、`src/` 和 `setup.py`。
-
-**方式 A · 使用预编译程序**
-
-1. 在 [v0.1.0 发布页](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.0) 下载并解压 **Source code (zip)**。从同一版本下载五个 `wsl-turbo-*.exe` 和 `SHA256SUMS.txt`。
-2. 在 `setup.py` 旁新建 `bin/`，把五个程序和校验文件放进去。在 WSL 的项目根目录执行下方命令。五项都应显示 `OK`。程序未签名，校验失败时请停止安装。
+1. 下载 [WSL-Turbo-v0.1.1-windows-x64.zip](https://github.com/xiaopidanzw/WSL-Turbo/releases/download/v0.1.1/WSL-Turbo-v0.1.1-windows-x64.zip)。这一个文件已包含源码、五个 Windows 程序和校验清单。GitHub 自动生成的 **Source code** 压缩包仅供自行编译。
+2. 把完整 ZIP 解压到只有可信账户可写的本地 NTFS 新目录。假设解压后 `setup.py` 位于 `D:\Tools\WSL-Turbo`，请按实际路径调整下面的 `cd`。
+3. 在 WSL 的 Bash 里进入该目录，用普通用户执行安装命令。
 
 ```bash
-(cd bin && sha256sum --check --strict SHA256SUMS.txt)
+cd "/mnt/d/Tools/WSL-Turbo"
+python3 setup.py install
 ```
 
-如需搜索加速，在项目根目录用 Windows PowerShell 运行 `.\build.ps1 -SearchOnly`。这一步使用你本机的搜索工具，无需编译器。接着进入第 3 步。
+**重新打开 Bash 即可使用。请保留解压目录。** 无需 `sudo`、编译器或额外的 Python 包。安装器先校验五个程序的 SHA-256，再备份并更新 `~/.bashrc`。重复安装只维护一段加载配置。校验失败时，安装器会保留原配置，请重新下载并解压到新目录。
 
-**方式 B · 在 Windows PowerShell 中从源码构建**
+发布程序未签名。请从本仓库下载。需要在解压前核对整个 ZIP 时，可将文件的 SHA-256 与[发布页](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.1)上的 `.sha256` 文件比较。包内校验用于发现损坏或版本混用。
+
+### 检查是否生效
+
+在新开的 Bash 中运行以下两条命令。第一条路径请替换成实际的安装目录。
+
+```bash
+WSL_TURBO_TRACE=1 du -sh "/mnt/d/Tools/WSL-Turbo/src"
+WSL_TURBO_TRACE=1 du -sh /usr/bin
+```
+
+在受支持的挂载上，第一条应显示 `wsl-turbo: NTFS`，第二条应显示 `wsl-turbo: system du`。跟踪信息写到标准错误，不影响管道。只想试用当前窗口时，可以在项目根目录运行 `source ./shell/du.bash`，关闭窗口即可结束试用。直接加载脚本会跳过安装器的校验。
+
+### 环境和可选功能
+
+- 完整包适用于 Windows x64 和 WSL 2。需要 Bash、`/usr/bin/python3` 3.10+、WSL 互操作、默认的 `/mnt/<盘符>` 挂载和相应的 Linux 命令。`~/.bashrc` 应已存在，且是没有其他硬链接的普通文件，不接受符号链接。
+- `tree` 和 `rg` 需要在 WSL 中装有相应工具。默认使用 Linux 的 `grep` 和 `rg`。如需搜索加速，先在 Windows 上准备 GNU grep（如 Git for Windows 自带的版本）或独立的 `rg.exe`，再在项目根目录用 Windows PowerShell 运行 `.\build.ps1 -SearchOnly`。两项可以单独启用。
+- 安装不会替换系统程序，也不安装服务或驱动。
+
+### 自行编译（可选）
+
+使用 Git 克隆或解压 **Source code** 到单独的 Windows 目录。需要支持 C++20 和 Windows 文件 API 的 MinGW-w64 `g++.exe`，已验证 MSYS2 UCRT64。在 Windows PowerShell 中运行以下命令。
 
 ```powershell
 Set-Location -LiteralPath 'D:\Tools\WSL-Turbo'
@@ -56,30 +65,7 @@ Get-Command g++.exe
 .\build.ps1
 ```
 
-构建脚本将五个本机程序放到 `bin/`。它还会尝试记录 `grep.exe` 的路径并复制 `rg.exe`。未找到可选的搜索程序时，相应搜索仍可用 Linux 原版。构建 `rm` 程序不会启用删除加速。
-
-### 3. 在 WSL 的 Bash 中试用
-
-```bash
-cd /mnt/d/Tools/WSL-Turbo
-source ./shell/du.bash
-WSL_TURBO_TRACE=1 du -sh ./src
-WSL_TURBO_TRACE=1 du -sh /usr/bin
-```
-
-第一条 `du` 在受支持的挂载上应显示 `wsl-turbo: NTFS`，第二条应显示 `wsl-turbo: system du`。跟踪信息写到标准错误，原有输出仍可接入管道。
-
-只想试用的话，到这里就可以了。关闭这个窗口即可结束试用。
-
-### 4. 在新开的 Bash 窗口中自动加载
-
-在同一个 WSL 项目目录下，以普通用户运行以下命令，然后打开新窗口。
-
-```bash
-python3 setup.py install
-```
-
-安装器在需要修改时先备份 `~/.bashrc`，再写入带标记的加载段。重复安装会更新同一段。安装器要求 `~/.bashrc` 是已存在、无其他硬链接的普通文件，不接受符号链接。无需 `sudo`，也不会替换系统程序、安装服务或驱动。
+脚本将五个程序写入 `bin/`，并尝试配置本机搜索工具。回到 WSL，在该目录执行 `python3 setup.py install` 并重开 Bash。自行编译的程序没有发布包的校验清单。
 
 ## 命令支持
 
@@ -173,9 +159,11 @@ python3 setup.py uninstall
 
 在项目根目录运行 `type -a du` 和 `type -P du`。前者可检查函数是否加载，后者可查看 Bash 实际选择的程序。插件保留已有的自定义别名、函数和替代程序。加速通常要求选中 `/usr/bin/<命令>`，`cp`、`mv`、`rm` 也接受相应的 `/usr/bin/gnu<命令>`。再检查 `bin/`、WSL 互操作和默认的 9P/DrvFs 挂载。自定义权限挂载可能禁用文件操作加速。
 
-**更新后如何重建？**
+**如何升级或移动安装目录？**
 
-使用预编译程序时请一起更新同版本的源码、程序和校验文件，重新校验后再打开 Bash。自行编译时在原目录更新源码，重新运行 `.\build.ps1` 并重开 Bash。可用 `-SearchOnly`、`-GitOnly`、`-TransferOnly` 或 `-RmOnly` 单独更新一个模块。搜索程序不在 Windows PATH 中时，用 `-GrepExe` 或 `-RgExe` 指定可信的本地绝对路径。移动了项目则需在新目录重新执行 `python3 setup.py install`。
+将新版本完整包解压到新目录，在 WSL 进入该目录，重新执行 `python3 setup.py install` 并打开新 Bash。安装器会把加载路径改到新目录，无需先卸载旧版。确认新版本生效后即可移除旧目录。若此前配置过搜索加速，请在新目录重新运行 `.\build.ps1 -SearchOnly`。移动安装目录后也要重新运行安装命令。
+
+自行编译时，在源码目录更新后重新运行 `.\build.ps1` 并重开 Bash。可用 `-SearchOnly`、`-GitOnly`、`-TransferOnly` 或 `-RmOnly` 单独更新一个模块。搜索程序不在 Windows PATH 中时，用 `-GrepExe` 或 `-RgExe` 指定可信的本地绝对路径。
 
 **如何验证改动或反馈问题？**
 

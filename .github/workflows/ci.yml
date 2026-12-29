@@ -28,6 +28,8 @@ jobs:
         run: python -IBS tests/run_checks.py
       - name: Exercise the harness with temporary Linux fixtures
         run: python -IBS tests/test_rm_native.py
+      - name: Test a clean ZIP install, failed checks and uninstall
+        run: python -IBS tests/test_install.py
 
   build-windows:
     runs-on: windows-2025
@@ -36,6 +38,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
       - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         id: msys2
         with:
@@ -56,18 +61,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not build the in-memory traversal test' }
           & $test
           if ($LASTEXITCODE -ne 0) { throw 'In-memory traversal test failed' }
-          $expected = @('du','walk','gitmeta','transfer','rm') | ForEach-Object { "wsl-turbo-$_.exe" }
-          $files = Get-ChildItem -LiteralPath ./work/windows-x64 -Force
-          if (Compare-Object ($expected + 'SHA256SUMS.txt') $files.Name) { throw 'Unexpected package contents' }
-          $lines = foreach ($name in $expected) {
-            $hash = Get-FileHash -LiteralPath "./work/windows-x64/$name" -Algorithm SHA256
-            "$($hash.Hash.ToLowerInvariant())  $name"
-          }
-          $manifest = Get-Content -LiteralPath ./work/windows-x64/SHA256SUMS.txt
-          if (Compare-Object $lines $manifest -CaseSensitive) { throw 'Invalid checksums' }
+      - name: Package the complete Windows x64 ZIP and verify its contents
+        run: python -IBS tools/package_release.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wsl-turbo-windows-x64
-          path: work/windows-x64/
+          path: work/release/
           if-no-files-found: error
           retention-days: 14

@@ -1,5 +1,17 @@
 # 更新记录 · Changelog
 
+## v0.1.1 · 2026-12-29
+
+- 提供 [Windows x64 完整 ZIP](https://github.com/xiaopidanzw/WSL-Turbo/releases/download/v0.1.1/WSL-Turbo-v0.1.1-windows-x64.zip)。解压后，在 WSL 的 Bash 里进入包含 `setup.py` 的目录，运行 `python3 setup.py install` 并重开 Bash。
+- 安装器会先校验五个 Windows 程序，再更新 `~/.bashrc`。校验失败时保留现有配置，仍可卸载。发布页另附 ZIP 的 SHA-256 文件。
+- 新增安装、升级和损坏文件测试。搜索工具仍需单独配置，命令路由和 `rm` 默认关闭的设置保持不变。
+
+### English
+
+- Download the [complete Windows x64 ZIP](https://github.com/xiaopidanzw/WSL-Turbo/releases/download/v0.1.1/WSL-Turbo-v0.1.1-windows-x64.zip). Extract it, open WSL Bash in the folder containing `setup.py`, run `python3 setup.py install` and reopen Bash.
+- The installer checks all five Windows helpers before updating `~/.bashrc`. Failed checks leave your configuration intact and uninstall still works. The release includes a separate SHA-256 file for the ZIP.
+- Added tests for installation, upgrades and damaged files. Search tools remain optional, command routing is unchanged and `rm` acceleration stays off by default.
+
 ## v0.1.0 · 2026-12-29
 
 首个公开版本，适用于 Windows 11、本地 NTFS 和 WSL 2 Ubuntu 的 Bash 环境。

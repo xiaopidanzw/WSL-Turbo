@@ -25,7 +25,12 @@ echo "$?"
 3. 先运行 `python3 -IBS tests/run_checks.py`。按[测试指南](tests/README.md)补充对应回归测试，验证 Windows 挂载、Linux 路径及不支持参数的回退。文件操作还需覆盖目标冲突、失败和中断。
 4. 在 PR 中列出实际执行的测试、结果和未验证的环境。行为变化请同步更新中英文说明。性能结论请按[基准方法](BENCHMARKS.md)说明样本规模、执行顺序、缓存和中位耗时。
 
-复现 CI 的 Windows 打包步骤时，在 PowerShell 中运行 `.\build.ps1 -PackageDirectory ./work/windows-x64`。指定一个尚不存在的目录。产物仅含五个程序和 `SHA256SUMS.txt`，不读取安装目录中的搜索程序。
+在干净的 Git 检出目录中用 PowerShell 执行下列命令可复现 CI 打包。需要 Windows Python 3.10+。两个输出目录必须尚不存在。打包脚本从 Git 的 `HEAD` 读取已提交的源码，从独立构建目录读取五个程序和校验清单，把完整 ZIP 及其 SHA-256 文件写到 `work/release/`。不打包本地搜索工具。
+
+```powershell
+.\build.ps1 -PackageDirectory ./work/windows-x64
+python -IBS tools/package_release.py
+```
 
 ## Reproduce the issue
 
@@ -40,4 +45,4 @@ The example above compares a read-only operation from the project root in WSL 2.
 3. Run `python3 -IBS tests/run_checks.py` first. Use the [test guide](tests/README.md) to choose regression tests. Check Windows mounts, Linux paths and unsupported arguments. For file operations, cover collisions, failure and interruption.
 4. Describe the tests you ran, the results and any untested environments. Update both READMEs when behavior changes. For performance claims, follow the [benchmark method](BENCHMARKS.md) and include sample size, run order, cache conditions and median times.
 
-To reproduce the Windows packaging step in CI, run `.\build.ps1 -PackageDirectory ./work/windows-x64` in PowerShell. Choose a new directory. Packaging produces five helpers and `SHA256SUMS.txt` and skips local search tools.
+To reproduce CI packaging, run the PowerShell commands above in a clean Git checkout with Windows Python 3.10+. Both output directories must be new. The packager combines committed sources from `HEAD` with the five helpers and their manifest from the isolated build directory. It writes the complete ZIP and its SHA-256 file to `work/release/` and excludes local search tools.

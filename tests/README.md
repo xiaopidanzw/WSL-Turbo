@@ -48,6 +48,7 @@ These tests create files. Some also move or delete fixtures. Use a disposable ch
 
 | 测试 / Suite | 行为与条件 / Behavior and requirements |
 | --- | --- |
+| [test_install.py](test_install.py) | 运行 `python3 -IBS tests/test_install.py`，在临时 HOME 中用模拟程序验证 ZIP 安装、升级、校验失败和卸载。 / Tests ZIP installation, upgrades, verification failures and uninstall in a temporary HOME. The helper fixtures are never executed. |
 | [test_rm_native.py](test_rm_native.py) | 用临时目录、真实 Linux 复制和移动测试工具，删除后端用替身。CI 单独运行。 / Temporary files, real Linux copies and moves, simulated removal worker. Runs separately in CI. |
 | [check.py](check.py) · [compare.py](compare.py) | 创建 Windows 与 Linux 样本，比较目录命令的输出、错误和退出码。需要 `tree`。 / Generate Windows and Linux trees for directory comparisons. Install `tree` for the full set. |
 | [integration.py](integration.py) | 临时 HOME、安装卸载、别名、实际 Bash 命令和终端。需要完整构建及搜索工具。 / Temporary HOME, install, uninstall, aliases and terminal behavior. Requires the full build and search tools. |

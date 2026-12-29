@@ -13,7 +13,8 @@ def main():
     if sys.platform != "linux" or sys.version_info < (3, 10):
         raise SystemExit("Run on Linux or WSL with Python 3.10+ and Bash.")
 
-    sources = [ROOT / "setup.py", *sorted((ROOT / "src").glob("*.py")),
+    sources = [ROOT / "setup.py", *sorted((ROOT / "tools").glob("*.py")),
+               *sorted((ROOT / "src").glob("*.py")),
                *sorted((ROOT / "tests").glob("*.py"))]
     for path in sources:
         compile(path.read_bytes(), str(path.relative_to(ROOT)), "exec")
