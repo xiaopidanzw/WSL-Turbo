@@ -51,6 +51,11 @@ jobs:
           if (-not (Test-Path -LiteralPath "$compiler\g++.exe")) { throw 'UCRT64 compiler missing' }
           $env:PATH = "$compiler;$env:PATH"
           .\build.ps1 -PackageDirectory ./work/windows-x64
+          $test = Join-Path $env:RUNNER_TEMP 'rm-tree-test.exe'
+          & g++.exe -std=c++20 -O2 -Wall -Wextra -Wpedantic -static tests/rm_tree.cpp -o $test
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build the in-memory traversal test' }
+          & $test
+          if ($LASTEXITCODE -ne 0) { throw 'In-memory traversal test failed' }
           $expected = @('du','walk','gitmeta','transfer','rm') | ForEach-Object { "wsl-turbo-$_.exe" }
           $files = Get-ChildItem -LiteralPath ./work/windows-x64 -Force
           if (Compare-Object ($expected + 'SHA256SUMS.txt') $files.Name) { throw 'Unexpected package contents' }

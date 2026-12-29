@@ -2,7 +2,11 @@
 
 [简体中文](README.md) · **English** · [Benchmarks](BENCHMARKS.md) · [MIT License](LICENSE)
 
+[![CI](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml) · [Download v0.1.0](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.0) · [Changelog](CHANGELOG.md)
+
 Use familiar Linux commands in WSL 2 Bash to work faster with files on Windows drives.
+
+This first public release was tested on Windows 11, WSL 2 Ubuntu and local NTFS. **Experimental `rm` acceleration is off by default.**
 
 Want to see what's taking up space on drive D? Run the same pipeline you already use.
 
@@ -23,13 +27,28 @@ On a Windows directory tree with 12,000 files, the median time for this pipeline
 
 | Where | What you need |
 | --- | --- |
-| Windows | Tested on Windows 11 with a local NTFS drive, PowerShell and MinGW-w64 `g++.exe` with C++20 and Windows file API support. The tested toolchain is MSYS2 UCRT64. |
+| Windows | Windows 11 with local NTFS and PowerShell. Prebuilt helpers target Windows x64. Building from source also requires MinGW-w64 `g++.exe` with C++20 and Windows file API support. The tested toolchain is MSYS2 UCRT64. |
 | WSL 2 | Tested on Ubuntu. Use Bash, Python 3.10+ at `/usr/bin/python3`, WSL interop, the default `/mnt/<drive>` mounts and the corresponding Linux utilities. Python uses only the standard library. |
 | Optional tools | Install `tree` and `rg` in WSL if you use them. Accelerating `grep` also requires Windows GNU grep, such as the one bundled with Git for Windows. Accelerating `rg` also requires a standalone Windows `rg.exe`. The two search tools work independently. |
 
 Clone or extract the project into a Windows folder writable only by accounts you trust. Replace `D:\Tools\WSL-Turbo` in the examples with your own path. Bash loads code from this folder at startup, so keep the complete checkout after installation.
 
-### 2. Build in Windows PowerShell
+### 2. Install the Windows helpers
+
+Choose either option below. Both require the complete source tree, including `shell/`, `src/` and `setup.py`.
+
+**Option A · Use prebuilt helpers**
+
+1. Download and extract **Source code (zip)** from the [v0.1.0 release](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.0). Download all five `wsl-turbo-*.exe` files and `SHA256SUMS.txt` from the same release.
+2. Create `bin/` next to `setup.py` and put all six files there. Run the check below in WSL from the project root. All five entries should say `OK`. The executables are unsigned. Stop if verification fails.
+
+```bash
+(cd bin && sha256sum --check --strict SHA256SUMS.txt)
+```
+
+For optional search acceleration, run `.\build.ps1 -SearchOnly` from the project root in Windows PowerShell. This uses your local search tools without a compiler. Continue to step 3.
+
+**Option B · Build from source in Windows PowerShell**
 
 ```powershell
 Set-Location -LiteralPath 'D:\Tools\WSL-Turbo'
@@ -156,8 +175,10 @@ Run `type -a du` and `type -P du` in the project root. The first shows whether t
 
 **How do I rebuild after an update?**
 
-Update the sources in place, rerun `.\build.ps1` and open a new Bash session. To update one module, choose one of `-SearchOnly`, `-GitOnly`, `-TransferOnly` or `-RmOnly`. If search tools are missing from the Windows PATH, supply trusted local absolute paths with `-GrepExe` or `-RgExe`. After moving the project, rerun `python3 setup.py install` from its new location.
+For prebuilt helpers, update the sources, binaries and checksums to the same release, verify them and reopen Bash. For a source build, update in place, rerun `.\build.ps1` and reopen Bash. To update one module, choose one of `-SearchOnly`, `-GitOnly`, `-TransferOnly` or `-RmOnly`. If search tools are missing from the Windows PATH, supply trusted local absolute paths with `-GrepExe` or `-RgExe`. After moving the project, rerun `python3 setup.py install` from its new location.
 
 **How can I verify a change or report a problem?**
 
 Use the [benchmark and verification guide](BENCHMARKS.md) to compare output, exit status and elapsed time with the original command. Include the command, trace, WSL version and filesystem type in a report. Redact private paths and file contents. To explore the code, start with the [Bash entry point](shell/commands.bash), [path checks](src/routing.py), [command implementations](src/) and [tests](tests/).
+
+[Test guide](tests/README.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a security issue privately](SECURITY.md) · [Open an issue](https://github.com/xiaopidanzw/WSL-Turbo/issues/new/choose)

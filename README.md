@@ -2,7 +2,11 @@
 
 **简体中文** · [English](README.en.md) · [性能实测](BENCHMARKS.md) · [MIT 许可证](LICENSE)
 
+[![CI](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xiaopidanzw/WSL-Turbo/actions/workflows/ci.yml) · [下载 v0.1.0](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.0) · [更新记录](CHANGELOG.md)
+
 在 WSL 2 的 Bash 里用熟悉的 Linux 命令，更快地处理 Windows 盘上的文件。
+
+首个公开版本已在 Windows 11、WSL 2 Ubuntu 和本地 NTFS 上验证。**实验性 `rm` 加速默认关闭。**
 
 想知道 D 盘哪些目录最占空间？安装后直接运行原来的命令。
 
@@ -23,13 +27,28 @@ WSL Turbo 让 Windows 程序在本机 NTFS 上遍历目录，减少 WSL 逐个�
 
 | 位置 | 需要的工具 |
 | --- | --- |
-| Windows | 已验证的环境为 Windows 11、本地 NTFS 盘、PowerShell，以及支持 C++20 和 Windows 文件 API 的 MinGW-w64 `g++.exe`。本项目使用 MSYS2 UCRT64 工具链构建。 |
+| Windows | Windows 11、本地 NTFS 盘和 PowerShell。发布版程序适用于 Windows x64。从源码编译时还需要支持 C++20 和 Windows 文件 API 的 MinGW-w64 `g++.exe`，已验证 MSYS2 UCRT64 工具链。 |
 | WSL 2 | 已验证的发行版为 Ubuntu。需要 Bash、`/usr/bin/python3` 3.10+、WSL 互操作、默认的 `/mnt/<盘符>` 挂载和相应的 Linux 命令。Python 只用标准库。 |
 | 可选功能 | `tree` 和 `rg` 需要 WSL 中装有对应命令。要加速 `grep`，还需 Windows 侧的 GNU grep，例如 Git for Windows 自带的版本。要加速 `rg`，还需独立的 Windows `rg.exe`。两项搜索可以分别启用。 |
 
 将仓库克隆或解压到一个只有可信账户可写的 Windows 目录。下面假设目录是 `D:\Tools\WSL-Turbo`，请按实际位置替换。Bash 启动时会从这里加载代码，安装后请保留整个项目。
 
-### 2. 在 Windows PowerShell 中构建
+### 2. 安装 Windows 程序
+
+以下两种方式任选其一。两者都需要完整源码，包括 `shell/`、`src/` 和 `setup.py`。
+
+**方式 A · 使用预编译程序**
+
+1. 在 [v0.1.0 发布页](https://github.com/xiaopidanzw/WSL-Turbo/releases/tag/v0.1.0) 下载并解压 **Source code (zip)**。从同一版本下载五个 `wsl-turbo-*.exe` 和 `SHA256SUMS.txt`。
+2. 在 `setup.py` 旁新建 `bin/`，把五个程序和校验文件放进去。在 WSL 的项目根目录执行下方命令。五项都应显示 `OK`。程序未签名，校验失败时请停止安装。
+
+```bash
+(cd bin && sha256sum --check --strict SHA256SUMS.txt)
+```
+
+如需搜索加速，在项目根目录用 Windows PowerShell 运行 `.\build.ps1 -SearchOnly`。这一步使用你本机的搜索工具，无需编译器。接着进入第 3 步。
+
+**方式 B · 在 Windows PowerShell 中从源码构建**
 
 ```powershell
 Set-Location -LiteralPath 'D:\Tools\WSL-Turbo'
@@ -156,8 +175,10 @@ python3 setup.py uninstall
 
 **更新后如何重建？**
 
-在原目录更新源码，重新运行 `.\build.ps1` 并重开 Bash。可用 `-SearchOnly`、`-GitOnly`、`-TransferOnly` 或 `-RmOnly` 单独更新一个模块。搜索程序不在 Windows PATH 中时，用 `-GrepExe` 或 `-RgExe` 指定可信的本地绝对路径。移动了项目则需在新目录重新执行 `python3 setup.py install`。
+使用预编译程序时请一起更新同版本的源码、程序和校验文件，重新校验后再打开 Bash。自行编译时在原目录更新源码，重新运行 `.\build.ps1` 并重开 Bash。可用 `-SearchOnly`、`-GitOnly`、`-TransferOnly` 或 `-RmOnly` 单独更新一个模块。搜索程序不在 Windows PATH 中时，用 `-GrepExe` 或 `-RgExe` 指定可信的本地绝对路径。移动了项目则需在新目录重新执行 `python3 setup.py install`。
 
 **如何验证改动或反馈问题？**
 
 参考[性能与复测指南](BENCHMARKS.md)核对原版和加速版的输出、退出码和耗时。反馈时请附上命令、跟踪结果、WSL 版本和文件系统类型，隐去私人路径与文件内容。源码按 [Bash 入口](shell/commands.bash)、[路径检查](src/routing.py)、[命令实现](src/) 和 [测试](tests/) 组织。
+
+[测试指南](tests/README.md) · [参与贡献](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md) · [私下报告安全问题](SECURITY.md) · [提交普通问题](https://github.com/xiaopidanzw/WSL-Turbo/issues/new/choose)

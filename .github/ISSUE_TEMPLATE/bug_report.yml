@@ -1,0 +1,69 @@
+name: 缺陷报告 / Bug report
+description: 报告结果差异、意外回退、安装或性能问题。 Report incorrect results, fallback, setup or speed issues.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公开内容 / Public report** — 请替换私人路径和文件内容。 Remove secrets, private paths and file contents.
+        如涉及意外改写、删除或泄露，请[私下报告 / Report security issues privately](https://github.com/xiaopidanzw/WSL-Turbo/security/advisories/new).
+        跟踪模式会实际执行命令。 Never repeat a destructive command to collect a trace.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 预期与实际结果 / Expected and actual behavior
+      description: 如有性能问题，请注明文件数量、总大小及耗时。 Include file count, size and timings for performance issues.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 项目版本或提交 / Release or commit
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows、WSL 版本及发行版 / Windows, WSL and distribution
+      placeholder: Windows 11, WSL 2, Ubuntu 26.04
+    validations:
+      required: true
+  - type: input
+    id: filesystem
+    attributes:
+      label: 源路径、目标路径和挂载类型 / Paths and mount types
+      placeholder: /mnt/d/example (NTFS, DrvFs), /home/example (ext4), N/A
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 最小复现步骤 / Minimal steps and commands
+      description: 使用虚构数据，保留参数与引号。 Use synthetic data and preserve quoting.
+    validations:
+      required: true
+  - type: textarea
+    id: baseline
+    attributes:
+      label: 原版对照 / System command comparison
+      description: "仅对只读命令或临时样本比较 command 前缀、输出和退出码。 Compare output and exit status with the command prefix on read-only or disposable data. Use N/A if unsafe."
+    validations:
+      required: true
+  - type: textarea
+    id: trace
+    attributes:
+      label: 脱敏的跟踪信息 / Redacted trace
+      description: "如果安全可用，请附 WSL_TURBO_TRACE=1 的标准错误。 Provide stderr only if safe."
+      render: text
+  - type: dropdown
+    id: removal
+    attributes:
+      label: 删除加速 / WSL_TURBO_ENABLE_RM
+      options:
+        - "未启用（默认） / Off (default)"
+        - "已启用 / On"
+        - "不适用或不确定 / N/A or unknown"
+    validations:
+      required: true

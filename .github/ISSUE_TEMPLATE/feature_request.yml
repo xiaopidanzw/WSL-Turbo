@@ -1,0 +1,41 @@
+name: 功能建议 / Feature request
+description: 提议新命令、参数或改进建议。 Suggest a command, option or improvement.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: 请使用虚构示例，隐去敏感信息。 Use examples without private data.
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及的模块 / Area
+      options:
+        - du / find / tree / ls
+        - grep / rg
+        - git
+        - cp / mv
+        - rm
+        - 安装、文档或测试 / Setup, docs or tests
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景 / Use case
+      description: 当前命令、文件系统、数据规模和耗时如何？ Which command, filesystem, data size and timing are involved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望行为 / Proposed behavior
+      description: 哪些情况应执行原版？ When should the system command take over?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 示例与预期输出 / Example and expected output
+      render: bash
